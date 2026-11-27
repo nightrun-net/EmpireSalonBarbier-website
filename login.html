@@ -586,6 +586,31 @@ firebase.initializeApp({
         "G-LMHTQJBCP6"
 });
 
+
+const MEN_EMAIL = "hphp96921@gmail.com";
+
+// Replace this with the women's Firebase Authentication email.
+const WOMEN_EMAIL = "arazbarwary85@gmail.com";
+
+function dashboardForUser(user) {
+
+    if (!user || !user.email) {
+        return null;
+    }
+
+    const email = user.email.trim().toLowerCase();
+
+    if (email === MEN_EMAIL.toLowerCase()) {
+        return "dashboard.html";
+    }
+
+    if (email === WOMEN_EMAIL.toLowerCase()) {
+        return "womandashboard.html";
+    }
+
+    return null;
+}
+
 const emailInput =
     document.getElementById("email");
 
@@ -686,50 +711,58 @@ passwordToggle.addEventListener(
     }
 );
 
-async function login(){
+
+
+async function login() {
 
     hideMessage();
 
-    const email =
-        emailInput.value.trim();
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
 
-    const password =
-        passwordInput.value;
-
-    if(!email){
-
+    if (!email) {
         showMessage(
             "error",
             "Veuillez saisir votre adresse e-mail."
         );
-
         emailInput.focus();
-
         return;
     }
 
-    if(!password){
-
+    if (!password) {
         showMessage(
             "error",
             "Veuillez saisir votre mot de passe."
         );
-
         passwordInput.focus();
-
         return;
     }
 
     setLoading(true);
 
-    try{
+    try {
 
-        await firebase
-            .auth()
+        const credential = await firebase.auth()
             .signInWithEmailAndPassword(
                 email,
                 password
             );
+
+        const destination =
+            dashboardForUser(credential.user);
+
+        if (!destination) {
+
+            await firebase.auth().signOut();
+
+            showMessage(
+                "error",
+                "Ce compte n'est pas autorisé."
+            );
+
+            setLoading(false);
+            return;
+        }
 
         sessionStorage.setItem(
             "ownerLoggedIn",
@@ -738,22 +771,12 @@ async function login(){
 
         showMessage(
             "success",
-            "Connexion réussie. Ouverture du tableau de bord..."
+            "Connexion réussie."
         );
 
-        setTimeout(
-            () => {
+        window.location.replace(destination);
 
-                window.location.href =
-                    "dashboard.html";
-
-            },
-            500
-        );
-
-    }
-
-    catch(error){
+    } catch (error) {
 
         console.error(
             "Erreur de connexion:",
@@ -763,54 +786,21 @@ async function login(){
         let message =
             "Échec de la connexion. Vérifiez votre adresse e-mail et votre mot de passe.";
 
-        if(
-            error.code ===
-            "auth/invalid-email"
-        ){
-
-            message =
-                "Veuillez saisir une adresse e-mail valide.";
-
+        if (error.code === "auth/invalid-email") {
+            message = "Adresse e-mail invalide.";
         }
 
-        else if(
-            error.code ===
-            "auth/user-not-found"
-        ){
-
+        if (error.code === "auth/too-many-requests") {
             message =
-                "Aucun compte propriétaire n'a été trouvé avec cette adresse e-mail.";
-
+                "Trop de tentatives. Réessayez plus tard.";
         }
 
-        else if(
-            error.code ===
-            "auth/wrong-password"
-        ){
-
-            message =
-                "Le mot de passe saisi est incorrect.";
-
-        }
-
-        else if(
-            error.code ===
-            "auth/too-many-requests"
-        ){
-
-            message =
-                "Trop de tentatives de connexion. Veuillez réessayer plus tard.";
-
-        }
-
-        showMessage(
-            "error",
-            message
-        );
+        showMessage("error", message);
 
         setLoading(false);
     }
 }
+
 
 loginBtn.addEventListener(
     "click",
@@ -836,24 +826,22 @@ loginBtn.addEventListener(
 
 });
 
-firebase
-.auth()
-.onAuthStateChanged(
-    user => {
+firebase.auth().onAuthStateChanged(user => {
 
-        if(user){
+    if (!user) return;
 
-            sessionStorage.setItem(
-                "ownerLoggedIn",
-                "true"
-            );
+    const destination = dashboardForUser(user);
 
-            window.location.href =
-                "dashboard.html";
-        }
+    if (destination) {
 
+        sessionStorage.setItem(
+            "ownerLoggedIn",
+            "true"
+        );
+
+        window.location.replace(destination);
     }
-);
+});
 </script>
 
 </body>
