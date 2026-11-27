@@ -1,0 +1,879 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Tableau de bord beauté | Empire Salon</title>
+
+<link rel="stylesheet"
+ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Times New Roman', Times, serif;
+    background: #f5f5f5;
+    margin: 0;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.dashboard-container {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 0 15px rgba(0,0,0,.08);
+    text-align: center;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+h2 {
+    color: #b74d7b;
+    margin: 8px 0 14px;
+    font-size: 28px;
+}
+
+.subtitle {
+    color: #777;
+    font-size: 15px;
+}
+
+#userEmail {
+    color: #777;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.appointments-count {
+    font-size: 20px;
+    font-weight: bold;
+    color: #b74d7b;
+    margin: 22px 0 12px;
+}
+
+.upcoming-label {
+    background: #fff0f6;
+    border: 1px solid #f3c5da;
+    color: #8b315b;
+    padding: 14px;
+    margin: 14px 0;
+    border-radius: 9px;
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 1.7;
+}
+
+.scrollable-grid {
+    max-height: 350px;
+    overflow: auto;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    margin-top: 12px;
+}
+
+table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 10px 8px;
+    border: 1px solid #eee;
+    text-align: center;
+    font-size: 13px;
+}
+
+th {
+    position: sticky;
+    top: 0;
+    background: #b74d7b;
+    color: white;
+    z-index: 2;
+}
+
+tbody tr:nth-child(even) {
+    background: #faf7f9;
+}
+
+tbody tr:hover {
+    background: #fff1f7;
+}
+
+.call-btn {
+    display: inline-block;
+    text-decoration: none;
+    background: #28a745;
+    color: white;
+    border-radius: 7px;
+    padding: 7px 10px;
+    font: 13px Arial, sans-serif;
+    white-space: nowrap;
+}
+
+.call-btn:hover {
+    background: #218838;
+}
+
+.status {
+    font-weight: bold;
+    font-size: 12px;
+}
+
+.status.pending {
+    color: #aa7800;
+}
+
+.status.confirmed {
+    color: #198754;
+}
+
+.status.cancelled {
+    color: #dc3545;
+}
+
+.status.completed {
+    color: #2355ac;
+}
+
+.status.past {
+    color: #777;
+}
+
+.actions {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+button {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+button:hover {
+    opacity: .85;
+}
+
+.women-appointments {
+    background: #b74d7b;
+    color: white;
+}
+
+.refresh-btn {
+    background: #28a745;
+    color: white;
+}
+
+.logout {
+    background: #dc3545;
+    color: white;
+    grid-column: 1 / -1;
+}
+
+.error {
+    color: #c62828;
+    font-size: 14px;
+    margin: 12px 0;
+}
+
+#dashboard {
+    display: none;
+}
+
+#authMessage {
+    max-width: 700px;
+    margin: 60px auto;
+    text-align: center;
+    font: 16px Arial, sans-serif;
+    color: #8b315b;
+}
+
+@media (max-width: 700px) {
+    body {
+        padding: 9px;
+    }
+
+    .dashboard-container {
+        padding: 15px 9px;
+    }
+
+    h2 {
+        font-size: 22px;
+    }
+
+    .appointments-count {
+        font-size: 17px;
+    }
+
+    .actions {
+        grid-template-columns: 1fr;
+    }
+
+    .logout {
+        grid-column: auto;
+    }
+
+    th, td {
+        font-size: 11px;
+        padding: 7px 5px;
+    }
+
+    table {
+        min-width: 700px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="authMessage">
+    Vérification de l'accès...
+</div>
+
+<div class="dashboard-container" id="dashboard">
+
+    <h2>
+        <i class="fas fa-spa"></i>
+        Tableau de bord beauté
+    </h2>
+
+    <p class="subtitle">
+        Empire Beauty Salon
+    </p>
+
+    <p id="userEmail"></p>
+
+    <p class="appointments-count">
+        Rendez-vous d'aujourd'hui :
+        <span id="todaysAppointments">0</span>
+    </p>
+
+    <div
+        id="upcomingAppointment"
+        class="upcoming-label"
+    >
+        Recherche du prochain rendez-vous...
+    </div>
+
+    <div class="scrollable-grid">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Mobile</th>
+                    <th>Service</th>
+                    <th>Type</th>
+                    <th>Spécialiste</th>
+                    <th>Heure</th>
+                    <th>Statut</th>
+                    <th>Appeler</th>
+                </tr>
+            </thead>
+
+            <tbody id="todaysAppointmentsTable">
+                <tr>
+                    <td colspan="8">
+                        Chargement...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+    </div>
+
+    <p id="errorMessage" class="error"></p>
+
+    <div class="actions">
+
+        <button
+            class="women-appointments"
+            onclick="window.location.href='womenapp.html'"
+        >
+            <i class="fas fa-calendar-days"></i>
+            Tous les rendez-vous beauté
+        </button>
+
+        <button
+            class="refresh-btn"
+            onclick="refreshDashboard()"
+        >
+            <i class="fas fa-arrows-rotate"></i>
+            Actualiser
+        </button>
+
+        <button
+            class="logout"
+            onclick="logout()"
+        >
+            <i class="fas fa-right-from-bracket"></i>
+            Déconnexion
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+"use strict";
+
+/* =======================================
+   FIREBASE
+======================================= */
+
+firebase.initializeApp({
+    apiKey: "AIzaSyDtfwLl6xJxYJrgBMUGTlnyH1Ks9E5LOQs",
+    authDomain: "empiresalonbarber.firebaseapp.com",
+    databaseURL: "https://empiresalonbarber-default-rtdb.europe-west1.firebasedatabase.app/",
+    projectId: "empiresalonbarber",
+    storageBucket: "empiresalonbarber.appspot.com",
+    messagingSenderId: "365303178903",
+    appId: "1:365303178903:web:c6f9eb19766934e443ebd2",
+    measurementId: "G-LMHTQJBCP6"
+});
+
+const auth = firebase.auth();
+const db = firebase.database();
+
+const $ = id => document.getElementById(id);
+
+/*
+ IMPORTANT:
+ Put the women's Firebase Authentication email here.
+ Use the same email in login.html and womenapp.html.
+*/
+const WOMEN_EMAIL =
+    "arazbarwary85@gmail.com";
+
+/*
+ Existing men's administrator email.
+*/
+const MEN_EMAIL =
+    "hphp96921@gmail.com";
+
+let bookingsRef = null;
+let bookingsCallback = null;
+
+let allWomenBookings = [];
+
+/* =======================================
+   AUTHENTICATION
+======================================= */
+
+auth.onAuthStateChanged(user => {
+
+    // Remove old Firebase listener, if any.
+    if (bookingsRef && bookingsCallback) {
+        bookingsRef.off("value", bookingsCallback);
+        bookingsRef = null;
+        bookingsCallback = null;
+    }
+
+    if (!user) {
+        window.location.replace("login.html");
+        return;
+    }
+
+    const email = (user.email || "")
+        .trim()
+        .toLowerCase();
+
+    if (email === MEN_EMAIL.toLowerCase()) {
+        window.location.replace("dashboard.html");
+        return;
+    }
+
+    if (email !== WOMEN_EMAIL.toLowerCase()) {
+        $("authMessage").textContent =
+            "Accès refusé.";
+        return;
+    }
+
+    $("authMessage").style.display = "none";
+    $("dashboard").style.display = "block";
+
+    $("userEmail").textContent = user.email;
+
+    startBookingListener();
+});
+
+/* =======================================
+   DATE HELPERS
+======================================= */
+
+function parseBookingDate(value) {
+
+    const raw = String(value || "").trim();
+
+    let day, month, year;
+
+    // YYYY-MM-DD
+    if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(raw)) {
+        [year, month, day] =
+            raw.split("-").map(Number);
+    }
+
+    // DD-MM-YYYY
+    else if (/^\d{1,2}-\d{1,2}-\d{4}$/.test(raw)) {
+        [day, month, year] =
+            raw.split("-").map(Number);
+    }
+
+    else {
+        return null;
+    }
+
+    const date = new Date(year, month - 1, day);
+
+    if (
+        date.getFullYear() !== year ||
+        date.getMonth() !== month - 1 ||
+        date.getDate() !== day
+    ) {
+        return null;
+    }
+
+    return date;
+}
+
+function dateKey(date) {
+
+    const pad = n => String(n).padStart(2, "0");
+
+    return (
+        date.getFullYear() + "-" +
+        pad(date.getMonth() + 1) + "-" +
+        pad(date.getDate())
+    );
+}
+
+function appointmentDateTime(booking) {
+
+    const date = parseBookingDate(booking.date);
+
+    if (!date) return null;
+
+    const rawTime = String(booking.time || "");
+
+    if (!/^\d{1,2}:\d{2}$/.test(rawTime)) {
+        return null;
+    }
+
+    const [hour, minute] =
+        rawTime.split(":").map(Number);
+
+    if (
+        hour < 0 ||
+        hour > 23 ||
+        minute < 0 ||
+        minute > 59
+    ) {
+        return null;
+    }
+
+    date.setHours(hour, minute, 0, 0);
+
+    return date;
+}
+
+/* =======================================
+   SERVICE HELPERS
+======================================= */
+
+function serviceName(booking) {
+
+    if (booking.serviceLabel) {
+        return booking.serviceLabel;
+    }
+
+    const names = {
+        coupe_style: "Coupe",
+        filles_ados: "Filles & Ados",
+        couleur_effets: "Coloration"
+    };
+
+    return names[booking.service] ||
+           booking.service ||
+           "-";
+}
+
+function specialistName(booking) {
+
+    if (booking.staffName) {
+        return booking.staffName;
+    }
+
+    if (booking.staffId === "staff_01") {
+        return "Coupe";
+    }
+
+    if (booking.staffId === "staff_02") {
+        return "Coloration";
+    }
+
+    return "-";
+}
+
+function statusName(booking, dateTime) {
+
+    const status = String(
+        booking.status || "pending"
+    ).toLowerCase();
+
+    const labels = {
+        pending: "En attente",
+        confirmed: "Confirmé",
+        cancelled: "Annulé",
+        completed: "Terminé"
+    };
+
+    if (
+        status === "pending" &&
+        dateTime &&
+        dateTime.getTime() < Date.now()
+    ) {
+        return {
+            label: "Passé",
+            css: "past"
+        };
+    }
+
+    return {
+        label: labels[status] || status,
+        css: ["pending", "confirmed", "cancelled", "completed"]
+            .includes(status)
+            ? status
+            : "pending"
+    };
+}
+
+/* =======================================
+   SAFE DOM
+======================================= */
+
+function addCell(row, value) {
+
+    const td = document.createElement("td");
+
+    td.textContent =
+        value == null || value === ""
+            ? "-"
+            : String(value);
+
+    row.appendChild(td);
+
+    return td;
+}
+
+function showTableMessage(message) {
+
+    const body = $("todaysAppointmentsTable");
+
+    body.replaceChildren();
+
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+
+    td.colSpan = 8;
+    td.textContent = message;
+    td.style.padding = "25px";
+
+    tr.appendChild(td);
+    body.appendChild(tr);
+}
+
+function validPhone(value) {
+
+    const phone = String(value || "").trim();
+
+    if (!/^\+?[0-9][0-9\s().-]{5,24}$/.test(phone)) {
+        return null;
+    }
+
+    return "tel:" + phone.replace(/[^+\d]/g, "");
+}
+
+/* =======================================
+   LIVE FIREBASE LISTENER
+======================================= */
+
+function startBookingListener() {
+
+    bookingsRef = db.ref("womenBookings");
+
+    bookingsCallback = snapshot => {
+
+        allWomenBookings = [];
+
+        snapshot.forEach(child => {
+
+            const data = child.val();
+
+            if (data && typeof data === "object") {
+                allWomenBookings.push({
+                    id: child.key,
+                    ...data
+                });
+            }
+        });
+
+        $("errorMessage").textContent = "";
+
+        renderDashboard();
+    };
+
+    bookingsRef.on(
+        "value",
+        bookingsCallback,
+        error => {
+
+            console.error("Firebase error:", error);
+
+            $("errorMessage").textContent =
+                "Erreur de chargement : " +
+                error.message;
+        }
+    );
+}
+
+/* =======================================
+   RENDER TODAY'S BOOKINGS
+======================================= */
+
+function renderDashboard() {
+
+    const now = new Date();
+    const today = dateKey(now);
+
+    const todaysBookings = [];
+
+    allWomenBookings.forEach(booking => {
+
+        const date = parseBookingDate(booking.date);
+        const dateTime = appointmentDateTime(booking);
+
+        if (!date || !dateTime) return;
+
+        if (dateKey(date) === today) {
+            todaysBookings.push({
+                ...booking,
+                dateTime
+            });
+        }
+    });
+
+    todaysBookings.sort(
+        (a, b) =>
+            a.dateTime.getTime() -
+            b.dateTime.getTime()
+    );
+
+    // Exclude cancelled appointments from the active count.
+    const activeBookings = todaysBookings.filter(
+        booking =>
+            String(booking.status || "").toLowerCase()
+                !== "cancelled"
+    );
+
+    $("todaysAppointments").textContent =
+        activeBookings.length;
+
+    renderTodayTable(todaysBookings);
+
+    renderNextAppointment(activeBookings);
+}
+
+/* =======================================
+   TODAY TABLE
+======================================= */
+
+function renderTodayTable(bookings) {
+
+    if (!bookings.length) {
+        showTableMessage(
+            "Aucun rendez-vous aujourd'hui."
+        );
+        return;
+    }
+
+    const body = $("todaysAppointmentsTable");
+
+    body.replaceChildren();
+
+    bookings.forEach(booking => {
+
+        const tr = document.createElement("tr");
+
+        addCell(tr, booking.username || "-");
+
+        addCell(tr, booking.mobile || "-");
+
+        addCell(tr, serviceName(booking));
+
+        addCell(
+            tr,
+            booking.serviceTypeLabel ||
+            booking.serviceType ||
+            "-"
+        );
+
+        addCell(tr, specialistName(booking));
+
+        addCell(tr, booking.time);
+
+        const status = statusName(
+            booking,
+            booking.dateTime
+        );
+
+        const statusCell = addCell(tr, "");
+
+        const span = document.createElement("span");
+
+        span.className = "status " + status.css;
+        span.textContent = status.label;
+
+        statusCell.appendChild(span);
+
+        // Call
+        const callCell = addCell(tr, "");
+
+        const href = validPhone(booking.mobile);
+
+        if (href) {
+            const link = document.createElement("a");
+
+            link.href = href;
+            link.className = "call-btn";
+            link.textContent = "Appeler";
+
+            callCell.appendChild(link);
+        }
+
+        body.appendChild(tr);
+    });
+}
+
+/* =======================================
+   NEXT APPOINTMENT
+======================================= */
+
+function renderNextAppointment(bookings) {
+
+    const now = Date.now();
+
+    const upcoming = bookings
+        .filter(booking =>
+            booking.dateTime.getTime() >= now
+        )
+        .sort((a, b) =>
+            a.dateTime.getTime() -
+            b.dateTime.getTime()
+        );
+
+    const box = $("upcomingAppointment");
+
+    box.replaceChildren();
+
+    if (!upcoming.length) {
+
+        box.textContent =
+            "Aucun rendez-vous à venir aujourd'hui.";
+
+        return;
+    }
+
+    const next = upcoming[0];
+
+    const title = document.createElement("div");
+
+    title.textContent =
+        "Prochain rendez-vous : " +
+        next.time;
+
+    const detail = document.createElement("div");
+
+    detail.textContent =
+        (next.username || "-") +
+        " — " +
+        serviceName(next) +
+        " — " +
+        specialistName(next);
+
+    box.appendChild(title);
+    box.appendChild(detail);
+
+    const href = validPhone(next.mobile);
+
+    if (href) {
+        const link = document.createElement("a");
+
+        link.className = "call-btn";
+        link.href = href;
+        link.style.marginTop = "9px";
+        link.textContent = "Appeler";
+
+        box.appendChild(link);
+    }
+}
+
+/* =======================================
+   REFRESH
+======================================= */
+
+function refreshDashboard() {
+    renderDashboard();
+}
+
+/*
+ Rerender periodically so an appointment can
+ move from upcoming to past without reloading.
+*/
+setInterval(() => {
+    if ($("dashboard").style.display === "block") {
+        renderDashboard();
+    }
+}, 30000);
+
+/* =======================================
+   LOGOUT
+======================================= */
+
+async function logout() {
+
+    try {
+        await auth.signOut();
+        sessionStorage.removeItem("ownerLoggedIn");
+
+        window.location.replace("login.html");
+
+    } catch (error) {
+        console.error("Logout error:", error);
+        alert("Erreur de déconnexion.");
+    }
+}
+</script>
+
+</body>
+</html>

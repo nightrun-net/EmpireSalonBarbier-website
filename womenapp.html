@@ -1,0 +1,1799 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Rendez-vous beauté - Empire Salon</title>
+
+<!-- FIREBASE V8 -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+<!-- ICONS -->
+<link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    padding: 20px;
+    font-family: Arial, sans-serif;
+    background: #f5f5f5;
+    color: #222;
+}
+
+/* =========================
+   MAIN CONTAINER
+========================= */
+
+.container {
+    width: 100%;
+    max-width: 1450px;
+    margin: auto;
+    padding: 25px;
+    background: #fff;
+    border-radius: 15px;
+    box-shadow: 0 5px 25px rgba(0,0,0,.08);
+}
+
+/* =========================
+   HEADER
+========================= */
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.header h2 {
+    margin: 0;
+    font-size: 27px;
+    color: #252525;
+}
+
+.header h2 i {
+    color: #b84f7d;
+    margin-right: 8px;
+}
+
+.back-btn {
+    min-height: 44px;
+    padding: 11px 16px;
+    border: none;
+    border-radius: 9px;
+    background: #ffc107;
+    color: #111;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 14px;
+    transition: .2s ease;
+}
+
+.back-btn:hover {
+    background: #e0a800;
+}
+
+/* =========================
+   COUNT
+========================= */
+
+.appointment-count {
+    margin: 0 0 8px;
+    color: #555;
+    font-size: 17px;
+}
+
+.subtitle {
+    font-size: 13px;
+    color: #999;
+    margin-bottom: 20px;
+}
+
+/* =========================
+   CONTROLS
+========================= */
+
+.controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+input {
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 9px;
+    outline: none;
+    background: #fff;
+    font-size: 14px;
+}
+
+input:focus {
+    border-color: #b84f7d;
+    box-shadow: 0 0 0 3px rgba(184,79,125,.08);
+}
+
+#liveSearch {
+    flex: 1;
+    min-width: 220px;
+}
+
+button {
+    min-height: 44px;
+    padding: 9px 14px;
+    border: none;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: .2s ease;
+}
+
+button:hover {
+    opacity: .88;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.refresh-btn {
+    background: #28a745;
+    color: white;
+}
+
+.delete-month-btn {
+    background: #dc3545;
+    color: white;
+    font-weight: bold;
+}
+
+/* =========================
+   MONTH WARNING
+========================= */
+
+.month-danger {
+    width: 100%;
+    margin-top: 5px;
+    margin-bottom: 15px;
+    padding: 11px 13px;
+    display: none;
+    border-radius: 9px;
+    background: #fff3f3;
+    border: 1px solid #ffd0d0;
+    color: #b52020;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.month-danger.show {
+    display: block;
+}
+
+/* =========================
+   STATUS
+========================= */
+
+.status-message {
+    margin: 8px 0 14px;
+    font-size: 13px;
+    color: #777;
+}
+
+.status-message.error {
+    color: #dc3545;
+}
+
+.status-message.success {
+    color: #168342;
+}
+
+/* =========================
+   TABLE
+========================= */
+
+.table-container {
+    width: 100%;
+    border: 1px solid #e3e3e3;
+    border-radius: 12px;
+    overflow: hidden;
+    background: white;
+}
+
+.table-scroll {
+    width: 100%;
+    max-height: 770px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: #b84f7d #eee;
+}
+
+.table-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.table-scroll::-webkit-scrollbar-track {
+    background: #eee;
+}
+
+.table-scroll::-webkit-scrollbar-thumb {
+    background: #b84f7d;
+    border-radius: 20px;
+}
+
+table {
+    width: 100%;
+    min-width: 1100px;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+}
+
+thead {
+    background: #007bff;
+}
+
+th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    height: 50px;
+    padding: 10px 9px;
+    background: #007bff;
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+    border-right: 1px solid rgba(255,255,255,.18);
+}
+
+td {
+    height: 48px;
+    padding: 9px 8px;
+    border-bottom: 1px solid #eee;
+    border-right: 1px solid #eee;
+    text-align: center;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+th:last-child,
+td:last-child {
+    border-right: none;
+}
+
+tbody tr:nth-child(even) {
+    background: #fafafa;
+}
+
+tbody tr:hover {
+    background: #f1f7ff;
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* =========================
+   COLUMN WIDTHS
+========================= */
+
+th:nth-child(1),
+td:nth-child(1) {
+    width: 45px;
+}
+
+th:nth-child(2),
+td:nth-child(2) {
+    width: 140px;
+}
+
+th:nth-child(3),
+td:nth-child(3) {
+    width: 120px;
+}
+
+th:nth-child(4),
+td:nth-child(4) {
+    width: 105px;
+}
+
+th:nth-child(5),
+td:nth-child(5) {
+    width: 70px;
+}
+
+th:nth-child(6),
+td:nth-child(6) {
+    width: 100px;
+}
+
+th:nth-child(7),
+td:nth-child(7) {
+    width: 110px;
+}
+
+th:nth-child(8),
+td:nth-child(8) {
+    width: 170px;
+}
+
+th:nth-child(9),
+td:nth-child(9) {
+    width: 75px;
+}
+
+th:nth-child(10),
+td:nth-child(10) {
+    width: 90px;
+}
+
+th:nth-child(11),
+td:nth-child(11) {
+    width: 95px;
+}
+
+th:nth-child(12),
+td:nth-child(12) {
+    width: 55px;
+}
+
+/* =========================
+   SPECIALIST BADGES
+========================= */
+
+.specialist-badge {
+    display: inline-block;
+    padding: 6px 9px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.specialist-badge.coupe {
+    background: #e7f1ff;
+    color: #0065bb;
+}
+
+.specialist-badge.coloration {
+    background: #fff0f6;
+    color: #b33570;
+}
+
+/* =========================
+   STATUS BADGES
+========================= */
+
+.status-badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 15px;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.status-badge.pending {
+    color: #996000;
+    background: #fff3d7;
+}
+
+.status-badge.confirmed {
+    color: #16733b;
+    background: #dff5e7;
+}
+
+.status-badge.cancelled {
+    color: #ae2626;
+    background: #ffe2e2;
+}
+
+.status-badge.completed {
+    color: #244d92;
+    background: #e4edff;
+}
+
+/* =========================
+   DELETE BUTTON
+========================= */
+
+.delete-btn {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 7px;
+    background: #dc3545;
+    color: white;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.delete-btn:hover {
+    background: #bd2130;
+    transform: scale(1.06);
+    opacity: 1;
+}
+
+/* =========================
+   EMPTY
+========================= */
+
+.empty-row {
+    height: 100px;
+    color: #888;
+    text-align: center;
+}
+
+/* =========================
+   AUTH LOADING
+========================= */
+
+.auth-screen {
+    padding: 50px 15px;
+    text-align: center;
+    font-size: 15px;
+    color: #777;
+}
+
+.auth-screen i {
+    margin-right: 8px;
+    color: #b84f7d;
+}
+
+#mainDashboard {
+    display: none;
+}
+
+/* =========================
+   TABLET
+========================= */
+
+@media (max-width: 900px) {
+    body {
+        padding: 12px;
+    }
+
+    .container {
+        padding: 16px;
+        border-radius: 12px;
+    }
+
+    .header h2 {
+        font-size: 23px;
+    }
+
+    table {
+        min-width: 1050px;
+    }
+
+    th,
+    td {
+        padding: 8px 6px;
+        font-size: 11px;
+    }
+
+    .delete-btn {
+        width: 30px;
+        min-width: 30px;
+        height: 30px;
+        min-height: 30px;
+        font-size: 12px;
+    }
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 700px) {
+    body {
+        padding: 7px;
+        background: #f4f5f7;
+    }
+
+    .container {
+        width: 100%;
+        padding: 10px;
+        border-radius: 10px;
+        box-shadow: none;
+    }
+
+    .header {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+
+    .header h2 {
+        order: 1;
+        text-align: center;
+        font-size: 20px;
+    }
+
+    .back-btn {
+        order: 2;
+        width: 100%;
+        min-height: 42px;
+        font-size: 13px;
+    }
+
+    .appointment-count {
+        text-align: center;
+        font-size: 15px;
+    }
+
+    .subtitle {
+        text-align: center;
+    }
+
+    .controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+        margin-bottom: 13px;
+    }
+
+    #liveSearch {
+        grid-column: 1 / -1;
+        width: 100%;
+        min-width: 0;
+    }
+
+    #monthPicker,
+    .refresh-btn {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .delete-month-btn {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+
+    input,
+    button {
+        min-height: 42px;
+        font-size: 13px;
+    }
+
+    .table-container {
+        border-radius: 8px;
+    }
+
+    .table-scroll {
+        max-height: 650px;
+        overflow-x: auto;
+        overflow-y: auto;
+    }
+
+    table {
+        min-width: 1050px;
+    }
+
+    th {
+        height: 44px;
+        padding: 5px 4px;
+        font-size: 10px;
+    }
+
+    td {
+        height: 43px;
+        padding: 5px 4px;
+        font-size: 10px;
+    }
+
+    .month-danger {
+        font-size: 11px;
+    }
+}
+
+/* =========================
+   SMALL MOBILE
+========================= */
+
+@media (max-width: 480px) {
+    body {
+        padding: 4px;
+    }
+
+    .container {
+        padding: 7px;
+        border-radius: 8px;
+    }
+
+    .header h2 {
+        font-size: 18px;
+    }
+
+    .appointment-count {
+        font-size: 14px;
+    }
+
+    .controls {
+        grid-template-columns: 1fr;
+    }
+
+    #liveSearch,
+    #monthPicker,
+    .refresh-btn,
+    .delete-month-btn {
+        grid-column: 1;
+        width: 100%;
+    }
+
+    table {
+        min-width: 1000px;
+    }
+
+    th,
+    td {
+        font-size: 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="authScreen" class="auth-screen">
+    <i class="fa-solid fa-spinner fa-spin"></i>
+    Vérification de l'accès administrateur...
+</div>
+
+<!-- MAIN DASHBOARD -->
+<div class="container" id="mainDashboard">
+
+    <!-- HEADER -->
+    <div class="header">
+
+        <button
+            class="back-btn"
+            onclick="goBack()"
+        >
+            <i class="fa-solid fa-arrow-left"></i>
+            Retour au tableau de bord
+        </button>
+
+        <h2>
+            <i class="fa-solid fa-spa"></i>
+            Rendez-vous beauté
+        </h2>
+
+    </div>
+
+    <!-- COUNT -->
+    <h3
+        id="appointmentCount"
+        class="appointment-count"
+    >
+        Total des rendez-vous : 0
+    </h3>
+
+    <div class="subtitle">
+        Empire Beauty Salon — Coupe & Coloration
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="controls">
+
+        <input
+            type="text"
+            id="liveSearch"
+            placeholder="Recherche : nom, téléphone, date, spécialiste, service..."
+        >
+
+        <input
+            type="month"
+            id="monthPicker"
+        >
+
+        <button
+            class="refresh-btn"
+            onclick="fetchAppointments()"
+        >
+            <i class="fa-solid fa-rotate"></i>
+            Actualiser
+        </button>
+
+        <button
+            class="delete-month-btn"
+            id="deleteMonthButton"
+            onclick="deleteSelectedMonth()"
+        >
+            <i class="fa-solid fa-trash-can"></i>
+            Supprimer le mois
+        </button>
+
+    </div>
+
+    <!-- MONTH DELETE WARNING -->
+    <div
+        id="monthDanger"
+        class="month-danger"
+    ></div>
+
+    <!-- STATUS -->
+    <div
+        id="statusMessage"
+        class="status-message"
+        role="status"
+    ></div>
+
+    <!-- TABLE -->
+    <div class="table-container">
+
+        <div
+            class="table-scroll"
+            id="tableScroll"
+        >
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Nom</th>
+                        <th>Mobile</th>
+                        <th>Date</th>
+                        <th>Heure</th>
+                        <th>Spécialiste</th>
+                        <th>Service</th>
+                        <th>Type de service</th>
+                        <th>Durée</th>
+                        <th>Prix</th>
+                        <th>Statut</th>
+                        <th>
+                            <i class="fa-solid fa-gear"></i>
+                        </th>
+                    </tr>
+                </thead>
+
+                <tbody id="appointmentsBody">
+                    <tr>
+                        <td
+                            colspan="12"
+                            class="empty-row"
+                        >
+                            Chargement...
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+"use strict";
+
+/* =========================================
+   FIREBASE
+========================================= */
+
+firebase.initializeApp({
+    apiKey:
+        "AIzaSyDtfwLl6xJxYJrgBMUGTlnyH1Ks9E5LOQs",
+
+    authDomain:
+        "empiresalonbarber.firebaseapp.com",
+
+    databaseURL:
+        "https://empiresalonbarber-default-rtdb.europe-west1.firebasedatabase.app/",
+
+    projectId:
+        "empiresalonbarber",
+
+    storageBucket:
+        "empiresalonbarber.appspot.com",
+
+    messagingSenderId:
+        "365303178903",
+
+    appId:
+        "1:365303178903:web:c6f9eb19766934e443ebd2",
+
+    measurementId:
+        "G-LMHTQJBCP6"
+});
+
+const auth = firebase.auth();
+const db = firebase.database();
+
+const MEN_EMAIL = "hphp96921@gmail.com";
+const WOMEN_EMAIL = "arazbarwary85@gmail.com";
+
+function isAuthorizedUser(user) {
+    if (!user || !user.email) return false;
+
+    const email = user.email.trim().toLowerCase();
+
+    return (
+        email === MEN_EMAIL.toLowerCase() ||
+        email === WOMEN_EMAIL.toLowerCase()
+    );
+}
+
+// IMPORTANT:
+// Only women bookings are accessed by this page.
+const BOOKINGS_PATH = "womenBookings";
+
+let allAppointments = [];
+let adminAuthorized = false;
+let loadVersion = 0;
+let deleting = false;
+
+const $ = id => document.getElementById(id);
+
+/* =========================================
+   ADMIN AUTH
+========================================= */
+
+
+
+auth.onAuthStateChanged(user => {
+
+    const allowed = isAuthorizedUser(user);
+
+    adminAuthorized = allowed;
+
+    if (!allowed) {
+        loadVersion++;
+        allAppointments = [];
+
+        $("mainDashboard").style.display = "none";
+
+        if (!user) {
+            window.location.replace("login.html");
+            return;
+        }
+
+        $("authScreen").textContent =
+            "Accès refusé : compte non autorisé.";
+
+        $("authScreen").style.display = "block";
+        return;
+    }
+
+    $("authScreen").style.display = "none";
+    $("mainDashboard").style.display = "block";
+
+    fetchAppointments();
+});
+
+
+/* =========================================
+   DATE PARSER
+   D-M-YYYY AND YYYY-MM-DD
+========================================= */
+
+function parseAppointmentDate(value) {
+
+    const raw = String(value || "").trim();
+
+    let day, month, year;
+
+    if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(raw)) {
+
+        [year, month, day] =
+            raw.split("-").map(Number);
+
+    } else if (/^\d{1,2}-\d{1,2}-\d{4}$/.test(raw)) {
+
+        [day, month, year] =
+            raw.split("-").map(Number);
+
+    } else {
+        return null;
+    }
+
+    const date = new Date(year, month - 1, day);
+
+    if (
+        date.getFullYear() !== year ||
+        date.getMonth() !== month - 1 ||
+        date.getDate() !== day
+    ) {
+        return null;
+    }
+
+    return {
+        day,
+        month,
+        year,
+        date
+    };
+}
+
+/* =========================================
+   TIME PARSER
+========================================= */
+
+function parseAppointmentTime(value) {
+
+    const raw = String(value || "").trim();
+
+    if (!/^\d{1,2}:\d{2}$/.test(raw)) {
+        return null;
+    }
+
+    const [hour, minute] =
+        raw.split(":").map(Number);
+
+    if (
+        hour < 0 ||
+        hour > 23 ||
+        minute < 0 ||
+        minute > 59
+    ) {
+        return null;
+    }
+
+    return {
+        hour,
+        minute
+    };
+}
+
+/* =========================================
+   NORMALIZE SERVICE
+========================================= */
+
+function getServiceName(data) {
+
+    if (data.serviceLabel) {
+        return String(data.serviceLabel);
+    }
+
+    const service = String(
+        data.service || ""
+    );
+
+    const names = {
+        coupe_style: "Coupe",
+        filles_ados: "Filles & Ados",
+        couleur_effets: "Coloration",
+        decoloration: "Décoloration"
+    };
+
+    return names[service] || service || "-";
+}
+
+/* =========================================
+   NORMALIZE SPECIALIST
+========================================= */
+
+function getSpecialistName(data) {
+
+    if (data.staffName) {
+        return String(data.staffName);
+    }
+
+    const id = String(data.staffId || "");
+
+    if (id === "staff_01") {
+        return "Coupe";
+    }
+
+    if (id === "staff_02") {
+        return "Coloration";
+    }
+
+    return "-";
+}
+
+/* =========================================
+   NORMALIZE APPOINTMENT
+========================================= */
+
+function normalizeAppointment(id, data) {
+
+    const dateInfo =
+        parseAppointmentDate(data.date);
+
+    const timeInfo =
+        parseAppointmentTime(data.time);
+
+    // Preserve records even if date/time is invalid.
+    // These should still be visible to the admin.
+
+    let timestamp = -1;
+    let year = "";
+    let month = "";
+
+    if (dateInfo) {
+
+        year = String(dateInfo.year);
+
+        month = String(
+            dateInfo.month
+        ).padStart(2, "0");
+
+        if (timeInfo) {
+
+            const fullDate = new Date(
+                dateInfo.year,
+                dateInfo.month - 1,
+                dateInfo.day,
+                timeInfo.hour,
+                timeInfo.minute
+            );
+
+            timestamp = fullDate.getTime();
+        }
+    }
+
+    const specialist =
+        getSpecialistName(data);
+
+    const service =
+        getServiceName(data);
+
+    const duration =
+        Number(data.duration) ||
+        (
+            data.staffId === "staff_02"
+                ? 90
+                : data.staffId === "staff_01"
+                    ? 30
+                    : null
+        );
+
+    return {
+
+        id,
+
+        username:
+            data.username || "-",
+
+        mobile:
+            data.mobile || "-",
+
+        date:
+            data.date || "-",
+
+        time:
+            data.time || "-",
+
+        staffId:
+            data.staffId || "",
+
+        specialist,
+
+        service,
+
+        serviceType:
+            data.serviceTypeLabel ||
+            data.serviceType ||
+            "-",
+
+        duration,
+
+        price:
+            data.price ?? null,
+
+        currency:
+            data.currency || "CHF",
+
+        status:
+            data.status || "pending",
+
+        year,
+
+        month,
+
+        timestamp
+    };
+}
+
+/* =========================================
+   COUNTER
+========================================= */
+
+function updateCounter(num) {
+
+    $("appointmentCount").textContent =
+        "Total des rendez-vous : " + num;
+}
+
+/* =========================================
+   STATUS MESSAGE
+========================================= */
+
+function setStatus(message, type = "") {
+
+    const element = $("statusMessage");
+
+    element.textContent = message;
+
+    element.className =
+        "status-message " + type;
+}
+
+/* =========================================
+   FETCH WOMEN APPOINTMENTS
+========================================= */
+
+async function fetchAppointments() {
+
+    if (!adminAuthorized) {
+        return;
+    }
+
+    const version = ++loadVersion;
+
+    const body = $("appointmentsBody");
+
+    showEmptyRow("Chargement...");
+
+    setStatus("Chargement des rendez-vous beauté...");
+
+    try {
+
+        const snapshot = await db.ref(
+            BOOKINGS_PATH
+        ).once("value");
+
+        if (
+            !adminAuthorized ||
+            version !== loadVersion
+        ) {
+            return;
+        }
+
+        const appointments = [];
+
+        snapshot.forEach(child => {
+
+            const data = child.val();
+
+            if (
+                !data ||
+                typeof data !== "object"
+            ) {
+                return;
+            }
+
+            appointments.push(
+                normalizeAppointment(
+                    child.key,
+                    data
+                )
+            );
+        });
+
+        appointments.sort(
+            (a, b) =>
+                b.timestamp - a.timestamp
+        );
+
+        allAppointments = appointments;
+
+        applyFilters();
+
+        setStatus(
+            "Données actualisées : " +
+            new Date().toLocaleTimeString("fr-CH")
+        );
+
+    } catch (error) {
+
+        if (version !== loadVersion) {
+            return;
+        }
+
+        console.error(
+            "Women bookings Firebase error:",
+            error
+        );
+
+        setStatus(
+            "Erreur Firebase : " + error.message,
+            "error"
+        );
+
+        showEmptyRow(
+            "Erreur lors du chargement."
+        );
+    }
+}
+
+/* =========================================
+   FILTER
+========================================= */
+
+function applyFilters() {
+
+    const search = $("liveSearch")
+        .value
+        .trim()
+        .toLowerCase();
+
+    const selectedMonth =
+        $("monthPicker").value;
+
+    let filtered = [...allAppointments];
+
+    // MONTH FILTER
+    if (selectedMonth) {
+
+        const [year, month] =
+            selectedMonth.split("-");
+
+        filtered = filtered.filter(app =>
+            app.year === year &&
+            app.month === month
+        );
+    }
+
+    // SEARCH FILTER
+    if (search) {
+
+        filtered = filtered.filter(app => {
+
+            const searchableText = [
+
+                app.username,
+                app.mobile,
+                app.date,
+                app.time,
+                app.specialist,
+                app.service,
+                app.serviceType,
+                app.duration,
+                app.price,
+                app.status
+
+            ].join(" ").toLowerCase();
+
+            return searchableText.includes(search);
+        });
+    }
+
+    updateCounter(filtered.length);
+
+    renderAppointments(filtered);
+
+    updateMonthDeleteInfo();
+}
+
+/* =========================================
+   SAFE TEXT CELL
+========================================= */
+
+function createCell(row, value, title = "") {
+
+    const td = document.createElement("td");
+
+    td.textContent =
+        value === null ||
+        value === undefined
+            ? "-"
+            : String(value);
+
+    if (title) {
+        td.title = String(title);
+    }
+
+    row.appendChild(td);
+
+    return td;
+}
+
+/* =========================================
+   EMPTY ROW
+========================================= */
+
+function showEmptyRow(message) {
+
+    const body = $("appointmentsBody");
+
+    body.replaceChildren();
+
+    const tr = document.createElement("tr");
+
+    const td = document.createElement("td");
+
+    td.colSpan = 12;
+
+    td.className = "empty-row";
+
+    td.textContent = message;
+
+    tr.appendChild(td);
+
+    body.appendChild(tr);
+}
+
+/* =========================================
+   RENDER APPOINTMENTS
+========================================= */
+
+function renderAppointments(appointments) {
+
+    const body = $("appointmentsBody");
+
+    body.replaceChildren();
+
+    if (!appointments.length) {
+
+        showEmptyRow(
+            "Aucun rendez-vous trouvé."
+        );
+
+        return;
+    }
+
+    appointments.forEach((app, index) => {
+
+        const tr = document.createElement("tr");
+
+        // 1 — NUMBER
+        createCell(tr, index + 1);
+
+        // 2 — NAME
+        createCell(
+            tr,
+            app.username,
+            app.username
+        );
+
+        // 3 — MOBILE
+        createCell(
+            tr,
+            app.mobile,
+            app.mobile
+        );
+
+        // 4 — DATE
+        createCell(
+            tr,
+            app.date
+        );
+
+        // 5 — TIME
+        createCell(
+            tr,
+            app.time
+        );
+
+        // 6 — SPECIALIST
+        const staffCell =
+            createCell(tr, "");
+
+        const staffBadge =
+            document.createElement("span");
+
+        const isColoration =
+            app.staffId === "staff_02" ||
+            app.specialist.toLowerCase() ===
+            "coloration";
+
+        staffBadge.className =
+            "specialist-badge " +
+            (
+                isColoration
+                    ? "coloration"
+                    : "coupe"
+            );
+
+        staffBadge.textContent =
+            app.specialist;
+
+        staffCell.appendChild(staffBadge);
+
+        // 7 — SERVICE
+        createCell(
+            tr,
+            app.service,
+            app.service
+        );
+
+        // 8 — TYPE
+        createCell(
+            tr,
+            app.serviceType,
+            app.serviceType
+        );
+
+        // 9 — DURATION
+        createCell(
+            tr,
+            app.duration
+                ? app.duration + " min"
+                : "-"
+        );
+
+        // 10 — PRICE
+        createCell(
+            tr,
+            app.price !== null
+                ? app.price + " " + app.currency
+                : "-"
+        );
+
+        // 11 — STATUS
+        const statusCell =
+            createCell(tr, "");
+
+        const badge =
+            document.createElement("span");
+
+        const status =
+            String(app.status).toLowerCase();
+
+        const labels = {
+            pending: "En attente",
+            confirmed: "Confirmé",
+            completed: "Terminé",
+            cancelled: "Annulé"
+        };
+
+        badge.className =
+            "status-badge " + status;
+
+        badge.textContent =
+            labels[status] || app.status;
+
+        statusCell.appendChild(badge);
+
+        // 12 — DELETE
+        const actionCell =
+            createCell(tr, "");
+
+        const deleteButton =
+            document.createElement("button");
+
+        deleteButton.className =
+            "delete-btn";
+
+        deleteButton.type = "button";
+
+        deleteButton.title =
+            "Supprimer";
+
+        deleteButton.setAttribute(
+            "aria-label",
+            "Supprimer le rendez-vous"
+        );
+
+        const icon =
+            document.createElement("i");
+
+        icon.className =
+            "fa-solid fa-trash";
+
+        deleteButton.appendChild(icon);
+
+        deleteButton.addEventListener(
+            "click",
+            () => deleteAppointment(app.id)
+        );
+
+        actionCell.appendChild(
+            deleteButton
+        );
+
+        body.appendChild(tr);
+    });
+}
+
+/* =========================================
+   MONTH DELETE INFO
+========================================= */
+
+function updateMonthDeleteInfo() {
+
+    const selectedMonth =
+        $("monthPicker").value;
+
+    const box =
+        $("monthDanger");
+
+    if (!selectedMonth) {
+
+        box.classList.remove("show");
+
+        box.textContent = "";
+
+        $("deleteMonthButton").disabled = true;
+
+        return;
+    }
+
+    const [year, month] =
+        selectedMonth.split("-");
+
+    const count =
+        allAppointments.filter(app =>
+            app.year === year &&
+            app.month === month
+        ).length;
+
+    box.textContent =
+        "Le mois sélectionné contient " +
+        count +
+        " rendez-vous beauté. " +
+        "Le bouton « Supprimer le mois » " +
+        "supprimera définitivement ces " +
+        "rendez-vous de Firebase.";
+
+    box.classList.add("show");
+
+    $("deleteMonthButton").disabled =
+        count === 0 || deleting;
+}
+
+/* =========================================
+   DELETE ONE APPOINTMENT
+========================================= */
+
+async function deleteAppointment(id) {
+
+    if (
+        !adminAuthorized ||
+        deleting
+    ) {
+        return;
+    }
+
+    const appointment =
+        allAppointments.find(app =>
+            app.id === id
+        );
+
+    if (!appointment) {
+        alert("Rendez-vous introuvable.");
+        return;
+    }
+
+    const confirmed = confirm(
+        "Supprimer ce rendez-vous beauté ?\n\n" +
+        "Cliente : " + appointment.username + "\n" +
+        "Date : " + appointment.date + "\n" +
+        "Heure : " + appointment.time + "\n\n" +
+        "Cette action est définitive."
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    deleting = true;
+
+    try {
+
+        await db.ref(
+            BOOKINGS_PATH + "/" + id
+        ).remove();
+
+        setStatus(
+            "Rendez-vous supprimé.",
+            "success"
+        );
+
+        await fetchAppointments();
+
+    } catch (error) {
+
+        console.error(
+            "Delete appointment error:",
+            error
+        );
+
+        alert(
+            "Erreur lors de la suppression : " +
+            error.message
+        );
+
+    } finally {
+        deleting = false;
+    }
+}
+
+/* =========================================
+   DELETE SELECTED MONTH
+========================================= */
+
+async function deleteSelectedMonth() {
+
+    if (
+        !adminAuthorized ||
+        deleting
+    ) {
+        return;
+    }
+
+    const selectedMonth =
+        $("monthPicker").value;
+
+    if (!selectedMonth) {
+
+        alert(
+            "Veuillez d'abord sélectionner un mois."
+        );
+
+        return;
+    }
+
+    const [year, month] =
+        selectedMonth.split("-");
+
+    const appointmentsToDelete =
+        allAppointments.filter(app =>
+            app.year === year &&
+            app.month === month
+        );
+
+    if (appointmentsToDelete.length === 0) {
+
+        alert(
+            "Aucun rendez-vous trouvé pour ce mois."
+        );
+
+        return;
+    }
+
+    const formattedMonth =
+        month + "/" + year;
+
+    // FIRST CONFIRMATION
+    const confirmed = confirm(
+        "Supprimer définitivement les " +
+        appointmentsToDelete.length +
+        " rendez-vous beauté du mois " +
+        formattedMonth + " ?"
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    // SECOND CONFIRMATION
+    const secondConfirm = confirm(
+        "ATTENTION !\n\n" +
+        "Cette action supprimera tous les " +
+        "rendez-vous beauté de ce mois.\n\n" +
+        "Les rendez-vous masculins ne seront " +
+        "pas affectés.\n\n" +
+        "Continuer ?"
+    );
+
+    if (!secondConfirm) {
+        return;
+    }
+
+    deleting = true;
+
+    $("deleteMonthButton").disabled = true;
+
+    try {
+
+        const updates = {};
+
+        appointmentsToDelete.forEach(app => {
+
+            updates[app.id] = null;
+
+        });
+
+        // IMPORTANT:
+        // Updates only /womenBookings
+        // Never /bookings
+        await db.ref(
+            BOOKINGS_PATH
+        ).update(updates);
+
+        alert(
+            appointmentsToDelete.length +
+            " rendez-vous beauté supprimés."
+        );
+
+        $("monthPicker").value = "";
+
+        await fetchAppointments();
+
+    } catch (error) {
+
+        console.error(
+            "Delete women month error:",
+            error
+        );
+
+        alert(
+            "Erreur lors de la suppression du mois : " +
+            error.message
+        );
+
+    } finally {
+
+        deleting = false;
+
+        updateMonthDeleteInfo();
+    }
+}
+
+/* =========================================
+   EVENTS
+========================================= */
+
+$("liveSearch").addEventListener(
+    "input",
+    applyFilters
+);
+
+$("monthPicker").addEventListener(
+    "change",
+    applyFilters
+);
+
+/* =========================================
+   BACK
+========================================= */
+
+function goBack() {
+
+    const user = auth.currentUser;
+
+    if (!user || !isAuthorizedUser(user)) {
+        window.location.replace("login.html");
+        return;
+    }
+
+    const email = user.email.trim().toLowerCase();
+
+    if (email === MEN_EMAIL.toLowerCase()) {
+        window.location.href = "dashboard.html";
+    } else {
+        window.location.href = "womandashboard.html";
+    }
+}
+
+/* =========================================
+   INITIAL STATE
+========================================= */
+
+$("deleteMonthButton").disabled = true;
+
+</script>
+
+</body>
+</html>
