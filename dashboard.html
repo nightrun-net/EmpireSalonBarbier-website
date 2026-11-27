@@ -334,6 +334,17 @@
     border-radius:8px;
     padding:6px 10px;
 }
+
+
+.women-appointments {
+    background: linear-gradient(135deg, #9a3d6d, #cf719a);
+    color: white;
+}
+
+.women-appointments:hover {
+    background: linear-gradient(135deg, #812e5a, #b85581);
+}
+
     </style>
 </head>
 <body>
@@ -370,6 +381,11 @@
         <button class="manage-barbers" onclick="openBarberModal()">Gérer les barbiers</button>
         <button class="update-profile" onclick="window.location.href='update-profile.html'"> Mettre à jour le profil</button>
         <button class="manage-appointments" onclick="window.location.href='appointments.html'"> Rendez-vous clients</button>
+        <button class="women-appointments"
+            onclick="window.location.href='womenapp.html'">
+            <i class="fa-solid fa-spa"></i>
+            Rendez-vous beauté (femmes)
+        </button>
         <button class="manage-days-off" onclick="window.location.href='days-off.html'">Gérer les jours de congé</button>
         <button class="blocked-customers" onclick="window.location.href='blocked-customers.html'">Clients bloqués</button>
 
